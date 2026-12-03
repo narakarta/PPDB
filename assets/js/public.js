@@ -304,7 +304,7 @@
         return '<div class="stat-item"><b>' + s[1] + '</b><span>' + s[0] + '</span></div>';
       }).join('') + '</div></div></section>';
 
-    var welcome = '<section class="section"><div class="container"><div class="welcome">' +
+    var welcome = '<section class="section welcome-sec"><div class="container"><div class="welcome">' +
       '<div class="welcome-photo"><div class="frame">' + img(headmaster && headmaster.photo, st.headmaster || 'Kepala Sekolah') + '</div>' +
       '<div class="nameplate"><b>' + esc(st.headmaster || 'Kepala Sekolah') + '</b><span>Kepala Sekolah</span></div></div>' +
       '<div class="welcome-body"><div class="kicker">Sambutan Kepala Sekolah</div><h2 class="section-title">Membangun Generasi Unggul dan Berkarakter</h2>' +
@@ -1050,7 +1050,7 @@
     if (!ok) { var first = document.querySelector('#wizForm .field.invalid input, #wizForm .field.invalid select'); if (first) first.focus(); return; }
     var btn = document.querySelector('[data-wiz-next], [data-wiz-back]');
     if (btn) btn.disabled = true;
-    SP.api('ppdb.saveForm', { fields: fields, step: toStep }, tok()).then(function () {
+    SP.api('ppdb.save', { fields: fields, step: toStep }, tok()).then(function () {
       return SP.api('ppdb.self', {}, tok());
     }).then(function (self) {
       W.self = self; SELF = self;
