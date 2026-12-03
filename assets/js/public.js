@@ -39,6 +39,13 @@
   function clearTok() { try { localStorage.removeItem(TOK_KEY); } catch (e) { } }
   function esc(s) { return SP.esc(s); }
   function num(n) { return Number(n || 0).toLocaleString('id-ID'); }
+  function tahunAjaran(v) {
+    var s = String(v == null ? '' : v);
+    var m = s.match(/\d{4}\s*\/\s*\d{4}/);
+    if (m) return m[0].replace(/\s+/g, '');
+    var y = new Date().getFullYear();
+    return y + '/' + (y + 1);
+  }
   function offline() { return SP.offline || !SP.hasApi(); }
   function img(src, alt, cls) {
     return '<img src="' + esc(src || PH) + '" alt="' + esc(alt || '') + '" loading="lazy"' + (cls ? ' class="' + cls + '"' : '') + ' onerror="SP.imgFail(this)">';
@@ -160,7 +167,7 @@
     if (em) em.innerHTML = SP.icon('mail', 14) + '<span>' + esc(st.email || '') + '</span>';
     var open = S.ppdb && S.ppdb.open;
     var tbOpen = document.getElementById('tbOpen');
-    if (tbOpen) tbOpen.textContent = open ? 'PPDB ' + ((S.ppdb.year && S.ppdb.year.name) || '') + ' dibuka' : 'PPDB ditutup';
+    if (tbOpen) tbOpen.textContent = open ? 'PPDB ' + tahunAjaran(S.ppdb && S.ppdb.year && S.ppdb.year.name) + ' dibuka' : 'PPDB ditutup';
     document.getElementById('mainNav').innerHTML = NAV.map(function (n) {
       return '<a href="' + n[0] + '" data-nav="' + n[2] + '">' + n[1] + '</a>';
     }).join('');
@@ -178,7 +185,7 @@
     document.getElementById('footSocial').innerHTML = soc;
     document.getElementById('footYear').textContent = new Date().getFullYear();
     var ppdbBtn = document.querySelector('.nav-actions .btn-primary span');
-    if (ppdbBtn && S.ppdb && S.ppdb.year) ppdbBtn.textContent = 'PPDB ' + S.ppdb.year.name.split('/')[0];
+    if (ppdbBtn && S.ppdb && S.ppdb.year) ppdbBtn.textContent = 'PPDB ' + tahunAjaran(S.ppdb.year.name).split('/')[0];
     if (st.ga_id && /^G-/.test(st.ga_id)) {
       var gs = document.createElement('script');
       gs.async = true; gs.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(st.ga_id);
@@ -265,7 +272,7 @@
   function renderHome() {
     var st = S.settings || {};
     var pp = S.ppdb || {};
-    var year = pp.year ? pp.year.name : '';
+    var year = tahunAjaran(pp.year && pp.year.name);
     var posts = S.posts || [];
     var agenda = (S.agenda || []).filter(function (a) { return String(a.start_date) >= SP.today(); });
     if (!agenda.length) agenda = (S.agenda || []).slice(0, 4);
@@ -733,8 +740,8 @@
   }
   function renderPpdbInfo() {
     var pp = S.ppdb || {};
-    setSEO('PPDB Online' + (pp.year ? ' ' + pp.year.name : ''), pp.info || 'Pendaftaran peserta didik baru secara online.');
-    var year = pp.year ? pp.year.name : '';
+    setSEO('PPDB Online ' + tahunAjaran(pp.year && pp.year.name), pp.info || 'Pendaftaran peserta didik baru secara online.');
+    var year = tahunAjaran(pp.year && pp.year.name);
     var groups = {};
     (pp.quotas || []).forEach(function (q) { (groups[q.program] = groups[q.program] || []).push(q); });
     var quotaHtml = Object.keys(groups).map(function (name) {
@@ -940,7 +947,7 @@
       (step < 5 ? '<button class="btn btn-primary" data-wiz-next>Simpan &amp; Lanjut' + SP.icon('arrow-right') + '</button>'
         : '<button class="btn btn-gold" data-wiz-submit>' + SP.icon('check') + ' Kirim Pendaftaran</button>') +
       '</div></div>';
-    app.innerHTML = pageHero({ title: 'Formulir PPDB', kicker: 'Pendaftaran ' + (info.year ? info.year.name : ''), sub: 'Langkah ' + step + ' dari 5 — ' + STEP_TITLES[step - 1] }) +
+    app.innerHTML = pageHero({ title: 'Formulir PPDB', kicker: 'Pendaftaran ' + tahunAjaran(info.year && info.year.name), sub: 'Langkah ' + step + ' dari 5 — ' + STEP_TITLES[step - 1] }) +
       '<section class="section"><div class="container" style="max-width:860px"><div class="panel"><div class="panel-body"><div class="between" style="margin-bottom:16px"><div>' +
       '<span class="muted" style="font-size:12px">No. Pendaftaran</span><b style="display:block;font-family:var(--font);font-size:18px">' + esc(a.reg_no) + '</b></div>' + statusBadge(a.status) + '</div>' +
       stepsBar + '<form id="wizForm">' + body + '</form>' + nav + '</div></div>' +
@@ -1192,7 +1199,7 @@
       '<section class="section"><div class="container"><div class="portal-grid"><div><div class="panel" style="border-left:4px solid ' + msg.tone + ';margin-bottom:18px"><div class="panel-body between"><div><b style="font-size:15px">' + esc(msg.t) + '</b><div class="muted" style="font-size:12.5px;margin-top:3px">Nilai seleksi saat ini: <b>' + esc(a.avg_score || 0) + '</b>' + (a.verified_at ? ' · diverifikasi ' + SP.waktu(a.verified_at) : '') + '</div></div>' + statusBadge(a.status) + '</div></div>' +
       '<div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">' +
       '<div class="kpi green"><div class="label">Program</div><div class="value" style="font-size:18px">' + esc(self.program || '-') + '</div><div class="sub">' + esc(self.jalur || 'Jalur belum dipilih') + '</div></div>' +
-      '<div class="kpi blue"><div class="label">Gelombang</div><div class="value" style="font-size:18px">' + esc(self.wave || '-') + '</div><div class="sub">' + esc(info.year ? info.year.name : '') + '</div></div>' +
+      '<div class="kpi blue"><div class="label">Gelombang</div><div class="value" style="font-size:18px">' + esc(self.wave || '-') + '</div><div class="sub">' + esc(tahunAjaran(info.year && info.year.name)) + '</div></div>' +
       '<div class="kpi amber"><div class="label">Dokumen</div><div class="value" style="font-size:18px">' + (self.docs || []).length + ' / ' + (info.docs || []).length + '</div><div class="sub">Terunggah</div></div></div>' +
       '<div class="panel" style="margin-bottom:18px"><div class="panel-head"><h3>Data Pendaftaran</h3>' +
       (a.status === 'DRAFT' ? '<a class="btn btn-primary btn-sm" href="#/ppdb/daftar">' + SP.icon('edit') + ' Lengkapi Formulir</a>' : '') + '</div><div class="panel-body form-grid" style="gap:12px;font-size:13px">' +
