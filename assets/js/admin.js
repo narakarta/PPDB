@@ -149,6 +149,13 @@
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   var esc = SP.esc;
+  function tahunAjaran(v) {
+    var s = String(v == null ? '' : v);
+    var m = s.match(/\d{4}\s*\/\s*\d{4}/);
+    if (m) return m[0].replace(/\s+/g, '');
+    var y = new Date().getFullYear();
+    return y + '/' + (y + 1);
+  }
   function isTrue(v) { return v === true || v === 'true' || v === '1' || v === 1 || v === 'ya' || v === 'aktif'; }
   function bdg(map, key) { var v = map[key] || [key, 'badge']; return '<span class="badge ' + v[1] + '">' + esc(v[0]) + '</span>'; }
   function can(list) { return !!state.me && list.indexOf(state.me.role) !== -1; }
@@ -1323,7 +1330,7 @@
       var tabs = [{ id: 'pendaftar', label: 'Data Pendaftar' }];
       if (canSelect()) tabs.push({ id: 'seleksi', label: 'Seleksi Otomatis' });
       host.innerHTML = pageHead('Pendaftaran PPDB',
-        'Tahun ' + esc(info.year ? info.year.name : '-') + ' · ' + (info.open ? 'PPDB dibuka' : 'PPDB ditutup') + ' · ' + (ann ? 'Pengumuman terbit' : 'Pengumuman belum terbit'), actions) +
+        'Tahun ' + esc(info.year ? tahunAjaran(info.year.name) : '-') + ' · ' + (info.open ? 'PPDB dibuka' : 'PPDB ditutup') + ' · ' + (ann ? 'Pengumuman terbit' : 'Pengumuman belum terbit'), actions) +
         '<div class="kpi-grid">' +
         kpiCard({ label: 'Kuota Total', value: String(info.total_quota || 0), sub: 'kursi tersedia', tone: 'green' }) +
         kpiCard({ label: 'Terpakai', value: String(info.total_used || 0), sub: 'pendaftar aktif', tone: 'blue' }) +
